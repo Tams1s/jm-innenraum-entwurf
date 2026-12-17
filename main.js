@@ -1,4 +1,4 @@
-/* J.M Innenraumreinigung – Entwurf v4.
+/* J.M Innenraumreinigung – Entwurf v5.
    Ohne Bibliotheken. Alles funktioniert auch bei reduzierter Bewegung und per Tastatur. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -42,7 +42,7 @@
   $$('.ba--hero, .case.is-on .ba').forEach((ba) => sweepIO.observe(ba));
 
   /* ---------- Reiter: Ergebnisse ---------- */
-  const tabs = $$('.tabs__btn');
+  const tabs = $$('.index__btn');
   const showTab = (btn, focus) => {
     tabs.forEach((b) => {
       const on = b === btn;
@@ -65,17 +65,15 @@
     });
   });
 
-  /* ---------- Paketvergleich: Spalte auf dem Handy ---------- */
-  const ptable = $('.ptable');
-  $$('.pswitch__btn').forEach((b, _, all) => b.addEventListener('click', () => {
-    all.forEach((x) => x.setAttribute('aria-pressed', x === b));
-    ptable.dataset.col = b.dataset.col;
-  }));
   // „Anfragen“ im Paket setzt das Paket im Formular
   $$('[data-pack]').forEach((a) => a.addEventListener('click', () => {
     const sel = $('select[name=paket]');
     if (sel) sel.value = a.dataset.pack;
   }));
+
+  /* ---------- Pakete: auf dem Handy startet das Karussell bei der Empfehlung ---------- */
+  const packs = $('.packs'), best = $('.pack--best');
+  if (packs && best && packs.scrollWidth > packs.clientWidth) packs.scrollLeft = best.offsetLeft - (packs.clientWidth - best.offsetWidth) / 2;
 
   /* ---------- Kopf: Schatten, aktiver Menüpunkt ---------- */
   const onScroll = () => head.classList.toggle('is-scrolled', scrollY > 8);
@@ -130,16 +128,6 @@
     }), { rootMargin: '0px 0px -8% 0px' });
     rv.forEach((el) => io.observe(el));
   }
-
-  /* ---------- Ablauf: Verbindungslinie füllt sich Schritt für Schritt ---------- */
-  const steps = $$('.step');
-  const stepIO = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const i = steps.indexOf(e.target);
-    if (i > 0) steps[i - 1].classList.add('is-done');
-    stepIO.unobserve(e.target);
-  }), { rootMargin: '0px 0px -25% 0px' });
-  steps.forEach((s) => stepIO.observe(s));
 
   /* ---------- Formular → fertige E-Mail ---------- */
   const form = $('#form');
