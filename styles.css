@@ -264,17 +264,13 @@ h3 { font-size: 24px; line-height: 1.08; }
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
 .w > span { display: inline-block; will-change: transform; }
 
-/* ---------- Desktop: angepinntes Auftragsbuch ---------- */
+/* ---------- Desktop: Auftragsbuch mit Reitern ---------- */
 @media (min-width: 901px) {
-  .book { height: 100vh; min-height: 640px; padding: 104px 0 28px; display: flex; flex-direction: column; }
   .book__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 48px; }
   .book__head .eyebrow { grid-column: 1 / -1; }
-  .book__head h2 { font-size: clamp(30px, 3.2vw, 54px); max-width: 18ch; }
   .book__meta { flex-direction: column; align-items: end; text-align: right; }
-  .book__track { flex: 1 1 auto; min-height: 0; padding-top: 28px; padding-bottom: 0; align-items: stretch; width: max-content; }
-  .case { width: auto; height: 100%; grid-template-columns: auto 290px; gap: 36px; }
-  .cmp { height: 100%; width: auto; max-height: 62vw; }
-  .book__note { position: absolute; left: var(--pad); bottom: 10px; padding: 0; }
+  .book__tabs { padding-top: 36px; }
+  .case { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: end; }
 }
 
 /* ---------- Responsive ---------- */
@@ -337,7 +333,15 @@ h3 { font-size: 24px; line-height: 1.08; }
 .sheet__foot .btn .ph { color: #160800; }
 
 .dock { display: none; }
-.book__tabs { display: none; }
+.book__tabs { display: flex; gap: 6px; overflow-x: auto; padding: 24px var(--pad) 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.book__tabs::-webkit-scrollbar { display: none; }
+.book__tabs::after { content: ""; flex: 0 0 calc(var(--pad) - 6px); }
+.book__tab { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--r); background: transparent; color: var(--soft); font: 600 14px var(--ff); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s, border-color .25s; }
+.book__tab[aria-pressed=true] { background: var(--text); border-color: var(--text); color: var(--ink); }
+.has-tabs .case:not(.is-on) { display: none; }
+.has-tabs .case.is-on { animation: caseIn .55s var(--ease); }
+.book__tab:hover { border-color: var(--soft); color: var(--text); }
+.book__tab[aria-pressed=true]:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
   .bar { inset: var(--gap) var(--gap) auto; padding: 8px 8px 8px 14px; }
@@ -371,14 +375,7 @@ h3 { font-size: 24px; line-height: 1.08; }
 
   /* Auftragsbuch: ein Fall, Reiter zum Wechseln */
   .book { padding-top: 72px; padding-bottom: 40px; }
-  .book__tabs { display: flex; gap: 6px; overflow-x: auto; padding: 24px var(--pad) 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
-  .book__tabs::-webkit-scrollbar { display: none; }
-  .book__tabs::after { content: ""; flex: 0 0 calc(var(--pad) - 6px); }
-  .book__tab { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--r); background: transparent; color: var(--soft); font: 600 14px var(--ff); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s, border-color .25s; }
-  .book__tab[aria-pressed=true] { background: var(--text); border-color: var(--text); color: var(--ink); }
   .book__track { padding-top: 16px; }
-  .has-tabs .case:not(.is-on) { display: none; }
-  .has-tabs .case.is-on { animation: caseIn .55s var(--ease); }
   .cmp { aspect-ratio: 4 / 3.4; border-radius: 6px; }
   .cmp .tape::before { width: 44px; height: 44px; line-height: 44px; }
   .case { gap: 20px; }
@@ -443,4 +440,5 @@ h3 { font-size: 24px; line-height: 1.08; }
   .bar, .sheet, .dock, .book__tabs, .tape, .grain, .progress, .hero__sheen, .lamp { display: none !important; }
   .hero { height: auto; }
   .zone, .route__list li { opacity: 1 !important; min-height: 0; }
+  .has-tabs .case { display: grid !important; }
 }

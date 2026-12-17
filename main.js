@@ -228,28 +228,9 @@
     const r = $('.cmp__range', cmp); const o = { v: 88 };
     gsap.to(o, { v: 50, duration: 1.2, ease: 'power3.inOut', onUpdate: () => { r.value = o.v; cmp.style.setProperty('--pos', o.v + '%'); } });
   };
-  mm.add('(min-width: 901px)', () => {
-    const track = $('.book__track');
-    const dist = () => track.scrollWidth - innerWidth;
-    const seen = new Set([0]);
-    gsap.to(track, {
-      x: () => -dist(), ease: 'none',
-      scrollTrigger: {
-        trigger: '.book', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.7, invalidateOnRefresh: true,
-        onUpdate: (s) => {
-          const i = Math.min(cmps.length - 1, Math.round(s.progress * (cmps.length - 1)));
-          countEl.textContent = pad2(i + 1);
-          if (!seen.has(i)) { seen.add(i); intro(cmps[i]); }
-        },
-      },
-    });
-  });
-  mm.add('(max-width: 900px)', () => {
-    ScrollTrigger.create({ trigger: '.book__track', start: 'top 70%', once: true, onEnter: () => intro(cmps[0]) });
-    const onCase = (e) => intro(cmps[e.detail]);
-    book.addEventListener('case', onCase);
-    return () => book.removeEventListener('case', onCase);
-  });
+  // Regler spielt beim ersten Sichtkontakt und bei jedem Reiterwechsel kurz an
+  ScrollTrigger.create({ trigger: '.book__track', start: 'top 70%', once: true, onEnter: () => intro(cmps[0]) });
+  book.addEventListener('case', (e) => intro(cmps[e.detail]));
 
   /* ---------- Leistungen: Bühne öffnet sich beim Eintritt ---------- */
   gsap.from('.plan__stage', { clipPath: 'inset(8% 8% 8% 8% round 10px)', duration: 1.1, ease: 'power3.out',
