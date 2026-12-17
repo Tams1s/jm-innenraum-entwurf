@@ -1,5 +1,5 @@
 /* J.M Innenraumreinigung – Entwurf v3.
-   Grundfunktionen (Regler, Lampe, Grundriss, Stationen, Formular) laufen ohne GSAP und bei reduzierter Bewegung.
+   Grundfunktionen (Regler, Leistungen, Stationen, Menü, Formular) laufen ohne GSAP und bei reduzierter Bewegung.
    GSAP/Lenis liefern nur die Inszenierung obendrauf. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,39 +17,6 @@
     range.addEventListener('input', () => set(range.value));
     set(range.value);
   });
-
-  /* ---------- Prüflampe ---------- */
-  const lamp = $('.lamp__stage');
-  if (lamp) {
-    const cur = { x: 70, y: 50 }, tgt = { x: 70, y: 50 };
-    let active = false, visible = false, raf = 0, t0 = performance.now();
-    const apply = () => { lamp.style.setProperty('--x', cur.x.toFixed(2) + '%'); lamp.style.setProperty('--y', cur.y.toFixed(2) + '%'); };
-    const loop = (now) => {
-      raf = 0;
-      if (!active && !reduce) { // Leerlauf: Lampe sucht langsam die rechte Bildhälfte ab
-        const t = (now - t0) / 1000;
-        const narrow = lamp.clientWidth < 700;
-        tgt.x = (narrow ? 50 : 64) + Math.sin(t * 0.5) * (narrow ? 26 : 20);
-        tgt.y = (narrow ? 30 : 52) + Math.sin(t * 0.85 + 1) * (narrow ? 16 : 24);
-      }
-      const k = reduce ? 1 : 0.14;
-      cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k;
-      apply();
-      if (visible && (!reduce || Math.abs(tgt.x - cur.x) > 0.05)) raf = requestAnimationFrame(loop);
-    };
-    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
-    const move = (e) => {
-      const r = lamp.getBoundingClientRect();
-      tgt.x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
-      tgt.y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
-      active = true; kick();
-    };
-    lamp.addEventListener('pointermove', move);
-    lamp.addEventListener('pointerdown', move);
-    lamp.addEventListener('pointerleave', () => { active = false; t0 = performance.now() - 1500; kick(); });
-    new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); }).observe(lamp);
-    apply();
-  }
 
   /* ---------- Leistungen: Foto der aktiven Zone ---------- */
   const zoneItems = $$('.zone');
@@ -252,8 +219,7 @@
   const st = { pos: 50 };
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } })
     .to(st, { pos: 8, ease: 'none', duration: 1, onUpdate: () => stage.style.setProperty('--pos', st.pos + '%') }, 0)
-    .fromTo('.hero__side--l', { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0.15)
-    .to('.hero__scroll', { opacity: 0, duration: 0.2 }, 0);
+    .fromTo('.hero__side--l', { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0.15);
 
   /* ---------- Auftragsbuch ---------- */
   const countEl = $('.book__count b');
@@ -289,12 +255,6 @@
   gsap.from('.plan__stage', { clipPath: 'inset(8% 8% 8% 8% round 10px)', duration: 1.1, ease: 'power3.out',
     scrollTrigger: { trigger: '.plan__stage', start: 'top 80%', once: true } });
 
-  /* ---------- Laufband ---------- */
-  gsap.fromTo('.marquee__row--a .marquee__inner', { xPercent: 0 }, { xPercent: -30, ease: 'none',
-    scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
-  gsap.fromTo('.marquee__row--b .marquee__inner', { xPercent: -30 }, { xPercent: 0, ease: 'none',
-    scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
-
   /* ---------- Fuß: Wortmarke ---------- */
   gsap.from('.foot__mark', { yPercent: 35, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: 0.5 } });
 
@@ -303,7 +263,7 @@
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => prog.style.setProperty('--sp', s.progress.toFixed(4)) });
 
   /* ---------- Reveals ---------- */
-  const rv = '.book__meta, .lamp__copy > :not(h2), .plan__lead, .ask__info > :not(h2), .ticket, .eyebrow';
+  const rv = '.book__meta, .plan__lead, .faq__list, .ask__info > :not(h2), .ticket, .eyebrow';
   $$(rv).forEach((el) => { if (!el.closest('.rv')) el.classList.add('rv'); });
   ScrollTrigger.batch('.rv', {
     start: 'top 90%', once: true,

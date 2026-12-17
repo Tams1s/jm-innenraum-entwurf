@@ -28,9 +28,11 @@
 <header class="bar" id="top">
   <a class="brand" href="#top" aria-label="J.M, zum Seitenanfang"><span class="brand__mark" aria-hidden="true"></span>J.M<span class="brand__sub">Innenraumreinigung</span></a>
   <nav class="bar__nav" aria-label="Hauptnavigation">
-    <a href="#auftragsbuch">Vorher / Nachher</a>
-    <a href="#leistungen">Leistungen</a>
+    <a href="#auftragsbuch">Ergebnisse</a>
+    <a href="#leistungen">Leistungen und Preise</a>
     <a href="#ablauf">Ablauf</a>
+    <a href="#fragen">Fragen</a>
+    <a href="#anfrage">Kontakt</a>
   </nav>
   <a class="bar__cta" href="#anfrage">Termin anfragen</a>
   <button class="bar__menu" type="button" aria-expanded="false" aria-controls="sheet"><span class="bar__menu-label">Menü</span><span class="bar__menu-icon" aria-hidden="true"></span></button>
@@ -38,11 +40,11 @@
 
 <div class="sheet" id="sheet" hidden>
   <nav class="sheet__nav" aria-label="Menü">
-    <a href="#auftragsbuch"><span class="mono">01</span>Vorher / Nachher</a>
-    <a href="#pruefen"><span class="mono">02</span>Prüflampe</a>
-    <a href="#leistungen"><span class="mono">03</span>Leistungen</a>
-    <a href="#ablauf"><span class="mono">04</span>Ablauf</a>
-    <a href="#anfrage"><span class="mono">05</span>Anfrage</a>
+    <a href="#auftragsbuch"><span class="mono">01</span>Ergebnisse</a>
+    <a href="#leistungen"><span class="mono">02</span>Leistungen und Preise</a>
+    <a href="#ablauf"><span class="mono">03</span>Ablauf</a>
+    <a href="#fragen"><span class="mono">04</span>Häufige Fragen</a>
+    <a href="#anfrage"><span class="mono">05</span>Kontakt</a>
   </nav>
   <div class="sheet__foot">
     <p class="mono">Innenraumreinigung · <span class="ph">[Ort]</span></p>
@@ -73,33 +75,26 @@
       <span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
 
       <div class="hero__copy">
-        <p class="mono hero__kicker">J.M Innenraumreinigung · <span class="ph">[Ort]</span></p>
-        <h1 id="hero-title" class="hero__title">Die eine Hälfte ist schon sauber.</h1>
+        <p class="mono hero__kicker">Auto-Innenraumreinigung in <span class="ph">[Ort]</span> und Umgebung</p>
+        <h1 id="hero-title" class="hero__title">Ihr Auto innen wieder wie neu.</h1>
         <div class="hero__aside">
-          <p class="hero__lead">Wir reinigen nur innen. Polster, Teppich, Leder, Cockpit, Kofferraum. Gründlich bis in die Nähte, und Sie sehen vorher und nachher.</p>
+          <p class="hero__lead">Polster, Teppich, Leder, Cockpit und Kofferraum. Gründlich gereinigt, mit Fotos vorher und nachher. Festpreis nach dem ersten Blick.</p>
           <div class="hero__cta">
             <a class="btn btn--accent" href="#anfrage">Termin anfragen</a>
-            <a class="btn btn--ghost" href="tel:+490000000000"><span class="ph">[Telefon]</span></a>
+            <a class="btn btn--ghost" href="tel:+490000000000">Anrufen <span class="ph">[Telefon]</span></a>
           </div>
         </div>
       </div>
-      <p class="hero__scroll mono" aria-hidden="true"><span></span>Scrollen reinigt den Rest</p>
     </div>
   </section>
-
-  <!-- LAUFBAND -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__row marquee__row--a"><div class="marquee__inner"><span>Polster</span><i></i><span class="o">Teppich</span><i></i><span>Leder</span><i></i><span class="o">Cockpit</span><i></i><span>Kofferraum</span><i></i><span class="o">Tierhaare</span><i></i><span>Gerüche</span><i></i><span class="o">Fußraum</span><i></i><span>Himmel</span><i></i><span class="o">Nähte</span><i></i><span>Polster</span><i></i><span class="o">Teppich</span><i></i><span>Leder</span><i></i><span class="o">Cockpit</span><i></i><span>Kofferraum</span><i></i><span class="o">Tierhaare</span><i></i><span>Gerüche</span><i></i><span class="o">Fußraum</span><i></i><span>Himmel</span><i></i><span class="o">Nähte</span><i></i></div></div>
-    <div class="marquee__row marquee__row--b"><div class="marquee__inner"><span>Polster</span><i></i><span class="o">Teppich</span><i></i><span>Leder</span><i></i><span class="o">Cockpit</span><i></i><span>Kofferraum</span><i></i><span class="o">Tierhaare</span><i></i><span>Gerüche</span><i></i><span class="o">Fußraum</span><i></i><span>Himmel</span><i></i><span class="o">Nähte</span><i></i><span>Polster</span><i></i><span class="o">Teppich</span><i></i><span>Leder</span><i></i><span class="o">Cockpit</span><i></i><span>Kofferraum</span><i></i><span class="o">Tierhaare</span><i></i><span>Gerüche</span><i></i><span class="o">Fußraum</span><i></i><span>Himmel</span><i></i><span class="o">Nähte</span><i></i></div></div>
-  </div>
 
   <!-- AUFTRAGSBUCH -->
   <section class="book panel" id="auftragsbuch" aria-labelledby="book-title">
     <div class="book__head">
-      <p class="mono eyebrow"><span>01</span>Auftragsbuch</p>
-      <h2 id="book-title">Vier Innenräume. Gleicher Winkel, gleiches Licht.</h2>
+      <p class="mono eyebrow">Ergebnisse</p>
+      <h2 id="book-title">Vorher und nachher, am selben Auto.</h2>
       <div class="book__meta">
-        <p class="book__hint">Streifen ziehen: links bei Annahme, rechts bei Übergabe.</p>
+        <p class="book__hint">Ziehen Sie den Regler: links bei Annahme, rechts bei Übergabe.</p>
         <p class="book__count mono" aria-hidden="true"><b>01</b> / 04</p>
       </div>
     </div>
@@ -201,25 +196,11 @@
     <p class="book__note mono">Entwurf: Beispielbilder. Im fertigen Auftritt stehen hier echte Aufträge von J.M.</p>
   </section>
 
-  <!-- PRÜFLAMPE -->
-  <section class="lamp panel" id="pruefen" aria-labelledby="lamp-title">
-    <div class="lamp__stage">
-      <img class="lamp__before" src="img/sitz-before-1600.webp" srcset="img/sitz-before-900.webp 900w, img/sitz-before-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" aria-hidden="true">
-      <img class="lamp__after" src="img/sitz-after-1600.webp" srcset="img/sitz-after-900.webp 900w, img/sitz-after-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" aria-hidden="true">
-      <span class="lamp__ring" aria-hidden="true"></span>
-      <div class="lamp__copy">
-        <p class="mono eyebrow"><span>02</span>Prüflampe</p>
-        <h2 id="lamp-title">Im Dunkeln sieht man nichts. Mit der Lampe alles.</h2>
-        <p class="lamp__text">Wir leuchten jede Ecke aus, bevor wir sagen, dass wir fertig sind. Fahren Sie mit Maus oder Finger über das Bild.</p>
-      </div>
-    </div>
-  </section>
-
   <!-- LEISTUNGEN: Grundriss -->
   <section class="plan panel" id="leistungen" aria-labelledby="plan-title">
     <div class="plan__head">
-      <p class="mono eyebrow"><span>03</span>Leistungen</p>
-      <h2 id="plan-title">Der Innenraum, Zone für Zone.</h2>
+      <p class="mono eyebrow">Leistungen und Preise</p>
+      <h2 id="plan-title">Was wir reinigen, und was es kostet.</h2>
       <p class="plan__lead">Der Endpreis hängt von Fahrzeuggröße und Zustand ab. Nach dem ersten Blick in den Innenraum steht er fest, bevor wir anfangen.</p>
     </div>
     <div class="plan__grid">
@@ -338,8 +319,8 @@
   <section class="route panel" id="ablauf" aria-labelledby="route-title">
     <div class="route__grid">
       <div class="route__sticky">
-        <p class="mono eyebrow"><span>04</span>Ablauf</p>
-        <h2 id="route-title">Ein Auftrag, sechs Stationen.</h2>
+        <p class="mono eyebrow">Ablauf</p>
+        <h2 id="route-title">So läuft Ihr Termin ab.</h2>
         <div class="route__counter" aria-hidden="true">
           <span class="route__big"><span class="route__digits">01</span></span>
           <span class="route__bar"><span></span></span>
@@ -356,10 +337,44 @@
     </div>
   </section>
 
+  <!-- FRAGEN -->
+  <section class="faq panel" id="fragen" aria-labelledby="faq-title">
+    <div class="faq__head">
+      <p class="mono eyebrow">Häufige Fragen</p>
+      <h2 id="faq-title">Gut zu wissen vor dem Termin.</h2>
+    </div>
+    <div class="faq__list">
+      <details class="faq__item">
+        <summary>Was kostet eine Innenraumreinigung?<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>Das hängt von Fahrzeuggröße und Zustand ab. Schicken Sie uns zwei Fotos vom Innenraum, dann nennen wir Ihnen vorab einen Preis. <span class="ph">[Preisrahmen von J.M]</span></p>
+      </details>
+      <details class="faq__item">
+        <summary>Wie lange dauert die Reinigung?<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p><span class="ph">[Dauer je Paket]</span>. Wann Sie Ihr Auto abholen können, sagen wir Ihnen bei der Annahme.</p>
+      </details>
+      <details class="faq__item">
+        <summary>Wann sind die Sitze wieder trocken?<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>Polster brauchen nach der Nassreinigung Zeit zum Trocknen. Sie bekommen Ihr Auto trocken zurück.</p>
+      </details>
+      <details class="faq__item">
+        <summary>Muss ich etwas ausräumen?<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>Nein. Wir räumen aus und legen Ihre Sachen beschriftet bereit.</p>
+      </details>
+      <details class="faq__item">
+        <summary>Kann ich vor Ort warten, oder holen Sie das Auto ab?<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p><span class="ph">[Wartebereich oder Hol- und Bringservice]</span></p>
+      </details>
+      <details class="faq__item">
+        <summary>Wie kann ich bezahlen?<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p><span class="ph">[Zahlungsarten]</span></p>
+      </details>
+    </div>
+  </section>
+
   <!-- ANFRAGE: Auftragszettel -->
   <section class="ask panel" id="anfrage" aria-labelledby="ask-title">
     <div class="ask__info">
-      <p class="mono eyebrow"><span>05</span>Anfrage</p>
+      <p class="mono eyebrow">Kontakt</p>
       <h2 id="ask-title">Schicken Sie uns zwei Fotos. Wir sagen Ihnen, was drin ist.</h2>
       <dl class="facts">
         <div><dt class="mono">Telefon</dt><dd><a href="tel:+490000000000" class="ph">[Telefonnummer]</a></dd></div>
