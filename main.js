@@ -1,268 +1,173 @@
-/* J.M Innenraumreinigung – Entwurf v3.
-   Grundfunktionen (Regler, Leistungen, Stationen, Menü, Formular) laufen ohne GSAP und bei reduzierter Bewegung.
-   GSAP/Lenis liefern nur die Inszenierung obendrauf. */
+/* J.M Innenraumreinigung – Entwurf v4.
+   Ohne Bibliotheken. Alles funktioniert auch bei reduzierter Bewegung und per Tastatur. */
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const { gsap, ScrollTrigger } = window;
-  const hasGsap = !!(gsap && ScrollTrigger);
-  const motion = hasGsap && !reduce;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const pad2 = (n) => String(n).padStart(2, '0');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const head = $('.head');
 
-  /* ---------- Vergleichsregler ---------- */
-  $$('.cmp').forEach((cmp) => {
-    const range = $('.cmp__range', cmp);
-    const set = (v) => cmp.style.setProperty('--pos', v + '%');
-    range.addEventListener('input', () => set(range.value));
-    set(range.value);
+  /* ---------- Vorher/Nachher-Regler ---------- */
+  const setPos = (ba, v) => ba.style.setProperty('--pos', v + '%');
+  $$('.ba').forEach((ba) => {
+    const r = $('.ba__range', ba);
+    r.addEventListener('input', () => setPos(ba, r.value));
+  });
+  // Einmaliger Hinweis-Schwenk, damit klar ist, dass man ziehen kann
+  const sweep = (ba) => {
+    if (reduce || ba.dataset.swept) return;
+    ba.dataset.swept = '1';
+    const r = $('.ba__range', ba);
+    const keys = [[0, 50], [700, 74], [1500, 30], [2200, 50]];
+    const t0 = performance.now();
+    const ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    let stop = false;
+    const cancel = () => { stop = true; };
+    r.addEventListener('pointerdown', cancel, { once: true });
+    r.addEventListener('keydown', cancel, { once: true });
+    const step = (now) => {
+      if (stop) return;
+      const t = now - t0;
+      let i = 0;
+      while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+      const [ta, va] = keys[i], [tb, vb] = keys[i + 1];
+      const v = va + (vb - va) * ease(Math.min(1, Math.max(0, (t - ta) / (tb - ta))));
+      setPos(ba, v.toFixed(2)); r.value = v;
+      if (t < keys[keys.length - 1][0]) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const sweepIO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { setTimeout(() => sweep(e.target), 350); sweepIO.unobserve(e.target); }
+  }), { threshold: .6 });
+  $$('.ba--hero, .case.is-on .ba').forEach((ba) => sweepIO.observe(ba));
+
+  /* ---------- Reiter: Ergebnisse ---------- */
+  const tabs = $$('.tabs__btn');
+  const showTab = (btn, focus) => {
+    tabs.forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      b.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(b.getAttribute('aria-controls'));
+      p.hidden = !on; p.classList.toggle('is-on', on);
+      if (on) sweep($('.ba', p));
+    });
+    if (focus) btn.focus();
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => showTab(b));
+    b.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      showTab(tabs[(i + d + tabs.length) % tabs.length], true);
+    });
   });
 
-  /* ---------- Leistungen: Foto der aktiven Zone ---------- */
-  const zoneItems = $$('.zone');
-  const photos = $$('.pp');
-  const ticks = $$('.plan__ticks i');
-  const planNo = $('.plan__no'), planName = $('.plan__name');
-  const setZone = (li) => {
-    const id = li.dataset.zone;
-    const idx = zoneItems.indexOf(li);
-    zoneItems.forEach((z) => z.classList.toggle('is-active', z === li));
-    photos.forEach((p) => p.classList.toggle('is-active', p.dataset.zone === id));
-    ticks.forEach((t, k) => t.classList.toggle('is-on', k <= idx));
-    planNo.textContent = pad2(idx + 1);
-    planName.textContent = $('h3', li).textContent;
-  };
-  if (photos.length && zoneItems.length) {
-    $('.plan').classList.add('is-live');
-    setZone(zoneItems[0]);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) setZone(en.target); });
-    }, { rootMargin: '-48% 0px -48% 0px' });
-    zoneItems.forEach((li) => { io.observe(li); li.addEventListener('pointerenter', () => setZone(li)); });
-  }
+  /* ---------- Paketvergleich: Spalte auf dem Handy ---------- */
+  const ptable = $('.ptable');
+  $$('.pswitch__btn').forEach((b, _, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-pressed', x === b));
+    ptable.dataset.col = b.dataset.col;
+  }));
+  // „Anfragen“ im Paket setzt das Paket im Formular
+  $$('[data-pack]').forEach((a) => a.addEventListener('click', () => {
+    const sel = $('select[name=paket]');
+    if (sel) sel.value = a.dataset.pack;
+  }));
 
-  /* ---------- Ablauf: Station + große Ziffer ---------- */
-  const route = $('.route');
-  const stations = $$('.route__list li');
-  const digits = $('.route__digits');
-  let curStation = -1;
-  const setStation = (i) => {
-    if (i === curStation) return;
-    const dir = i > curStation ? 1 : -1;
-    curStation = i;
-    stations.forEach((li, k) => { li.classList.toggle('is-on', k === i); li.classList.toggle('is-done', k < i); });
-    route.style.setProperty('--p', (i / (stations.length - 1)).toFixed(3));
-    const txt = pad2(i + 1);
-    if (motion) {
-      gsap.timeline()
-        .to(digits, { yPercent: -100 * dir, duration: 0.25, ease: 'power2.in' })
-        .add(() => { digits.textContent = txt; })
-        .fromTo(digits, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.45, ease: 'power3.out' });
-    } else digits.textContent = txt;
-  };
-  if (route && stations.length) {
-    route.classList.add('is-live');
-    setStation(0);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) setStation(stations.indexOf(en.target)); });
-    }, { rootMargin: '-48% 0px -48% 0px' });
-    stations.forEach((li) => io.observe(li));
-  }
+  /* ---------- Kopf: Schatten, aktiver Menüpunkt ---------- */
+  const onScroll = () => head.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const links = $$('.nav a');
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('main section[id]').forEach((s) => spy.observe(s));
 
-  /* ---------- Auftragsbuch: Reiter (nur Handy sichtbar) ---------- */
-  const book = $('.book');
-  const tabs = $$('.book__tab');
-  const caseEls = $$('.case');
-  const showCase = (i) => {
-    tabs.forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
-    caseEls.forEach((c, k) => c.classList.toggle('is-on', k === i));
-    const count = $('.book__count b'); if (count) count.textContent = pad2(i + 1);
-    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-    book.dispatchEvent(new CustomEvent('case', { detail: i }));
-  };
-  if (tabs.length) {
-    book.classList.add('has-tabs');
-    caseEls[0].classList.add('is-on');
-    tabs.forEach((t, i) => t.addEventListener('click', () => showCase(i)));
-  }
-
-  /* ---------- Menü ---------- */
-  const menuBtn = $('.bar__menu');
-  const sheet = $('#sheet');
+  /* ---------- Menü (Handy, Tablet) ---------- */
+  const burger = $('.burger'), sheet = $('#sheet');
   const setMenu = (open) => {
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.querySelector('.bar__menu-label').textContent = open ? 'Schließen' : 'Menü';
-    document.documentElement.classList.toggle('sheet-open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
     if (open) {
       sheet.hidden = false;
-      void sheet.offsetWidth; // Startzustand festschreiben, dann einblenden
+      void sheet.offsetWidth; // Reflow, damit die Einblendung startet
       sheet.classList.add('is-open');
-      if (window.lenis) window.lenis.stop();
       document.body.style.overflow = 'hidden';
-      setTimeout(() => $('a', sheet).focus({ preventScroll: true }), 80);
+      $('a', sheet).focus({ preventScroll: true });
     } else {
       sheet.classList.remove('is-open');
-      if (window.lenis) window.lenis.start();
       document.body.style.overflow = '';
-      setTimeout(() => { if (!sheet.classList.contains('is-open')) sheet.hidden = true; }, reduce ? 0 : 560);
+      setTimeout(() => { if (!sheet.classList.contains('is-open')) sheet.hidden = true; }, 300);
     }
   };
-  menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
   $$('a', sheet).forEach((a) => a.addEventListener('click', () => setMenu(false)));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menuBtn.focus(); } });
-  matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches && !sheet.hidden) setMenu(false); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { setMenu(false); burger.focus(); }
+  });
+  matchMedia('(min-width: 1081px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
 
-  /* ---------- Dock: nicht über Hero und Formular ---------- */
+  /* ---------- Dock: weg, solange Hero-Knöpfe oder Formular sichtbar sind ---------- */
   const dock = $('.dock');
-  if (dock) {
-    const seen = new Map();
-    const upd = () => dock.classList.toggle('is-hidden', [...seen.values()].some(Boolean));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => seen.set(en.target, en.isIntersecting)); upd();
-    }, { rootMargin: '0px 0px -20% 0px' });
-    io.observe($('.hero__copy'));
-    io.observe($('.ticket'));
-    dock.classList.add('is-hidden');
+  const seen = new Set();
+  const dockIO = new IntersectionObserver((es) => {
+    es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+    dock.classList.toggle('is-hidden', seen.size > 0);
+  });
+  [$('.hero__cta'), $('#form')].forEach((el) => el && dockIO.observe(el));
+
+  /* ---------- Einblenden beim Scrollen ---------- */
+  const rv = $$('[data-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) rv.forEach((el) => el.classList.add('is-in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach((el) => io.observe(el));
   }
 
-  /* ---------- Kopfleiste ---------- */
-  const head = $('.bar');
-  const onScroll = () => head.classList.toggle('is-solid', scrollY > 40);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  /* ---------- Ablauf: Verbindungslinie füllt sich Schritt für Schritt ---------- */
+  const steps = $$('.step');
+  const stepIO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const i = steps.indexOf(e.target);
+    if (i > 0) steps[i - 1].classList.add('is-done');
+    stepIO.unobserve(e.target);
+  }), { rootMargin: '0px 0px -25% 0px' });
+  steps.forEach((s) => stepIO.observe(s));
 
-  /* ---------- Anfrage -> mailto ---------- */
+  /* ---------- Formular → fertige E-Mail ---------- */
   const form = $('#form');
+  const err = $('.form__err', form);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const err = $('.form__err', form);
-    const req = $$('[required]', form);
-    req.forEach((el) => el.setAttribute('aria-invalid', String(!el.value.trim())));
-    const bad = req.find((el) => !el.value.trim());
-    if (bad) { err.textContent = 'Bitte Fahrzeug und Namen angeben.'; bad.focus(); return; }
+    const f = form.elements;
+    const missing = ['fahrzeug', 'name'].filter((n) => !f[n].value.trim());
+    ['fahrzeug', 'name'].forEach((n) => f[n].setAttribute('aria-invalid', missing.includes(n)));
+    if (missing.length) {
+      err.textContent = 'Bitte Fahrzeug und Namen angeben.';
+      f[missing[0]].focus();
+      return;
+    }
     err.textContent = '';
-    const d = new FormData(form);
-    const body = [
-      `Fahrzeug: ${d.get('fahrzeug')}`,
-      `Bereiche: ${d.getAll('leistung').join(', ') || '–'}`,
-      `Wunschtermin: ${d.get('termin') || '–'}`,
-      `Name: ${d.get('name')}`,
-      `Rückruf: ${d.get('tel') || '–'}`,
-      '', d.get('nachricht') || '',
-    ].join('\n');
-    // Platzhalter-Adresse – im fertigen Auftritt die echte E-Mail von J.M
-    location.href = `mailto:anfrage@beispiel.de?subject=${encodeURIComponent('Anfrage Innenraumreinigung: ' + d.get('fahrzeug'))}&body=${encodeURIComponent(body)}`;
+    const extras = $$('input[name=extra]:checked', form).map((x) => x.value);
+    const lines = [
+      'Guten Tag,', '', 'ich möchte einen Festpreis für eine Innenraumreinigung anfragen.', '',
+      `Fahrzeug: ${f.fahrzeug.value.trim()} (${form.querySelector('input[name=klasse]:checked').value})`,
+      `Paket: ${f.paket.value}`,
+      extras.length ? `Zusätzlich: ${extras.join(', ')}` : '',
+      f.nachricht.value.trim() ? `\n${f.nachricht.value.trim()}` : '',
+      '', `Rückruf: ${f.tel.value.trim() || 'bitte per E-Mail'}`,
+      '', 'Fotos vom Innenraum hänge ich an.', '', `Viele Grüße`, f.name.value.trim(),
+    ].filter((l, i, a) => l !== '' || a[i - 1] !== '');
+    location.href = `mailto:anfrage@beispiel.de?subject=${encodeURIComponent('Festpreis-Anfrage: ' + f.fahrzeug.value.trim())}&body=${encodeURIComponent(lines.join('\n'))}`;
   });
-
-  if (!motion) {
-    document.documentElement.classList.remove('js');
-    return;
-  }
-
-  /* ================= Inszenierung ================= */
-  gsap.registerPlugin(ScrollTrigger);
-
-  /* ---------- Lenis ---------- */
-  if (window.Lenis) {
-    const lenis = new Lenis({ lerp: 0.16, wheelMultiplier: 1.05 });
-    window.lenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-    $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href');
-      const el = id.length > 1 && $(id);
-      if (!el) return;
-      e.preventDefault();
-      lenis.scrollTo(el, { offset: id === '#top' ? 0 : -(head.offsetHeight + 16) });
-    }));
-  }
-
-  /* ---------- Überschriften in Wörter zerlegen ---------- */
-  const split = (el) => {
-    [...el.childNodes].forEach((n) => {
-      if (n.nodeType !== 3) return;
-      const frag = document.createDocumentFragment();
-      n.textContent.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-        const w = document.createElement('span'); w.className = 'w';
-        const i = document.createElement('span'); i.textContent = part;
-        w.appendChild(i); frag.appendChild(w);
-      });
-      n.replaceWith(frag);
-    });
-    return $$('.w > span', el);
-  };
-  const heroWords = split($('.hero__title'));
-  gsap.set(heroWords, { yPercent: 110 });
-  $$('main h2').forEach((h) => {
-    const ws = split(h);
-    gsap.set(ws, { yPercent: 110 });
-    ScrollTrigger.create({ trigger: h, start: 'top 90%', once: true,
-      onEnter: () => gsap.to(ws, { yPercent: 0, duration: 1, stagger: 0.04, ease: 'power4.out' }) });
-  });
-
-  /* ---------- Hero-Auftritt (kurz, blockiert nichts) ---------- */
-  gsap.timeline({ defaults: { ease: 'power3.out' } })
-    .from('.hero__img img', { scale: 1.06, duration: 1.4 }, 0)
-    .from('.tape--hero', { scaleY: 0, transformOrigin: '50% 0%', duration: 0.8, ease: 'power4.inOut' }, 0)
-    // Labels per Clip einblenden: die Deckkraft gehört allein dem Scroll-Tween
-    .fromTo('.hero__side', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, stagger: 0.08 }, 0.4)
-    .to(heroWords, { yPercent: 0, duration: 0.9, stagger: 0.05, ease: 'power4.out' }, 0.1)
-    .from('.hero__kicker, .hero__lead, .hero__cta', { opacity: 0, y: 16, duration: 0.7, stagger: 0.06 }, 0.3)
-    .from('.crop', { opacity: 0, duration: 0.5 }, 0.5);
-
-  const mm = gsap.matchMedia();
-
-  /* ---------- Hero: Scrollen reinigt den Rest ---------- */
-  const stage = $('.hero__stage');
-  const st = { pos: 50 };
-  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } })
-    .to(st, { pos: 8, ease: 'none', duration: 1, onUpdate: () => stage.style.setProperty('--pos', st.pos + '%') }, 0)
-    .fromTo('.hero__side--l', { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0.15);
-
-  /* ---------- Auftragsbuch ---------- */
-  const countEl = $('.book__count b');
-  const cmps = $$('.cmp');
-  const intro = (cmp) => {
-    const r = $('.cmp__range', cmp); const o = { v: 88 };
-    gsap.to(o, { v: 50, duration: 1.2, ease: 'power3.inOut', onUpdate: () => { r.value = o.v; cmp.style.setProperty('--pos', o.v + '%'); } });
-  };
-  // Regler spielt beim ersten Sichtkontakt und bei jedem Reiterwechsel kurz an
-  ScrollTrigger.create({ trigger: '.book__track', start: 'top 70%', once: true, onEnter: () => intro(cmps[0]) });
-  book.addEventListener('case', (e) => intro(cmps[e.detail]));
-
-  /* ---------- Leistungen: Bühne öffnet sich beim Eintritt ---------- */
-  gsap.from('.plan__stage', { clipPath: 'inset(8% 8% 8% 8% round 10px)', duration: 1.1, ease: 'power3.out',
-    scrollTrigger: { trigger: '.plan__stage', start: 'top 80%', once: true } });
-
-  /* ---------- Fuß: Wortmarke ---------- */
-  gsap.from('.foot__mark', { yPercent: 35, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: 0.5 } });
-
-  /* ---------- Scroll-Fortschritt ---------- */
-  const prog = $('.progress');
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => prog.style.setProperty('--sp', s.progress.toFixed(4)) });
-
-  /* ---------- Reveals ---------- */
-  const rv = '.book__meta, .plan__lead, .faq__list, .ask__info > :not(h2), .ticket, .eyebrow';
-  $$(rv).forEach((el) => { if (!el.closest('.rv')) el.classList.add('rv'); });
-  ScrollTrigger.batch('.rv', {
-    start: 'top 90%', once: true,
-    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out' }),
-  });
-
-  /* ---------- Magnetische Buttons (nur Maus) ---------- */
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    $$('.btn, .bar__cta').forEach((b) => {
-      const qx = gsap.quickTo(b, 'x', { duration: 0.4, ease: 'power3.out' });
-      const qy = gsap.quickTo(b, 'y', { duration: 0.4, ease: 'power3.out' });
-      b.addEventListener('pointermove', (e) => {
-        const r = b.getBoundingClientRect();
-        qx((e.clientX - r.left - r.width / 2) * 0.22); qy((e.clientY - r.top - r.height / 2) * 0.32);
-      });
-      b.addEventListener('pointerleave', () => { qx(0); qy(0); });
-    });
-  }
-
-  addEventListener('load', () => ScrollTrigger.refresh());
+  ['fahrzeug', 'name'].forEach((n) => form.elements[n].addEventListener('input', (e) => {
+    if (e.target.value.trim()) e.target.removeAttribute('aria-invalid');
+  }));
 })();
