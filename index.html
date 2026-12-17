@@ -223,46 +223,25 @@
       <p class="plan__lead">Der Endpreis hängt von Fahrzeuggröße und Zustand ab. Nach dem ersten Blick in den Innenraum steht er fest, bevor wir anfangen.</p>
     </div>
     <div class="plan__grid">
-      <div class="plan__stage">
-        <p class="plan__caption" aria-hidden="true"><span class="mono">Zone <b class="plan__no">01</b> / 07</span><strong class="plan__name">Cockpit</strong></p>
-
-        <svg class="car" viewBox="0 0 320 640" aria-hidden="true">
-          <g class="car__wheels">
-            <rect x="20" y="138" width="16" height="66" rx="5"/><rect x="284" y="138" width="16" height="66" rx="5"/>
-            <rect x="20" y="452" width="16" height="66" rx="5"/><rect x="284" y="452" width="16" height="66" rx="5"/>
-          </g>
-          <path class="car__body" d="M64 40 Q160 4 256 40 L272 118 Q290 200 287 320 L285 520 Q281 604 160 614 Q39 604 35 520 L33 320 Q30 200 48 118 Z"/>
-          <ellipse class="car__line" cx="30" cy="150" rx="9" ry="5"/><ellipse class="car__line" cx="290" cy="150" rx="9" ry="5"/>
-          <path class="car__glass" d="M72 116 Q160 94 248 116 L240 146 Q160 132 80 146 Z"/>
-          <path class="car__glass" d="M78 450 Q160 464 242 450 L250 478 Q160 494 70 478 Z"/>
-          <path class="car__line car__hood" d="M90 52 Q160 34 230 52 M160 40 L160 100"/>
-          <g class="z" data-zone="himmel"><rect class="z--outline" x="60" y="148" width="200" height="300" rx="20"/></g>
-          <g class="z" data-zone="cockpit">
-            <rect x="66" y="150" width="188" height="44" rx="9"/>
-            <rect x="150" y="196" width="20" height="116" rx="6"/>
-            <circle class="z__detail" cx="110" cy="196" r="19"/>
-          </g>
-          <g class="z" data-zone="fuss">
-            <rect x="70" y="200" width="74" height="40" rx="6"/><rect x="176" y="200" width="74" height="40" rx="6"/>
-            <rect x="70" y="330" width="74" height="26" rx="5"/><rect x="176" y="330" width="74" height="26" rx="5"/>
-          </g>
-          <g class="z" data-zone="sitze">
-            <rect x="74" y="244" width="66" height="80" rx="13"/><rect x="180" y="244" width="66" height="80" rx="13"/>
-            <rect class="z__detail" x="90" y="314" width="34" height="8" rx="3"/><rect class="z__detail" x="196" y="314" width="34" height="8" rx="3"/>
-          </g>
-          <g class="z" data-zone="rueck">
-            <rect x="70" y="360" width="180" height="76" rx="15"/>
-            <path class="z__detail" d="M130 366 L130 430 M190 366 L190 430"/>
-          </g>
-          <g class="z" data-zone="koffer"><rect x="72" y="492" width="176" height="94" rx="12"/></g>
-          <g class="car__ticks">
-            <path d="M8 148 L16 148 M8 448 L16 448 M12 148 L12 448"/>
-            <path d="M304 492 L312 492 M304 586 L312 586 M308 492 L308 586"/>
-          </g>
-        </svg>
+      <div class="plan__stage" aria-hidden="true">
+        <div class="plan__photos">
+          <figure class="pp is-active" data-zone="cockpit"><img src="img/hero-after-1400.webp" srcset="img/hero-after-800.webp 800w, img/hero-after-1400.webp 1400w, img/hero-after-2400.webp 2400w" sizes="(min-width:901px) 44vw, 100vw" alt="" width="2400" height="1350" loading="lazy" decoding="async" style="object-position:50% 64%"></figure>
+          <figure class="pp" data-zone="sitze"><img src="img/sitz-after-900.webp" srcset="img/sitz-after-900.webp 900w, img/sitz-after-1600.webp 1600w" sizes="(min-width:901px) 44vw, 100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:40% 50%"></figure>
+          <figure class="pp" data-zone="fuss"><img src="img/fuss-after-900.webp" srcset="img/fuss-after-900.webp 900w, img/fuss-after-1600.webp 1600w" sizes="(min-width:901px) 44vw, 100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 60%"></figure>
+          <figure class="pp" data-zone="rueck"><img src="img/innen-after-900.webp" srcset="img/innen-after-900.webp 900w, img/innen-after-1600.webp 1600w" sizes="(min-width:901px) 44vw, 100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"></figure>
+          <figure class="pp" data-zone="koffer"><img src="img/koffer-after-900.webp" srcset="img/koffer-after-900.webp 900w, img/koffer-after-1600.webp 1600w" sizes="(min-width:901px) 44vw, 100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"></figure>
+          <figure class="pp" data-zone="himmel"><img src="img/hero-after-1400.webp" srcset="img/hero-after-800.webp 800w, img/hero-after-1400.webp 1400w, img/hero-after-2400.webp 2400w" sizes="(min-width:901px) 44vw, 100vw" alt="" width="2400" height="1350" loading="lazy" decoding="async" style="object-position:50% 6%"></figure>
+          <figure class="pp" data-zone="alles"><span class="pp__grid"><img src="img/sitz-after-900.webp" srcset="img/sitz-after-900.webp 900w, img/sitz-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"><img src="img/fuss-after-900.webp" srcset="img/fuss-after-900.webp 900w, img/fuss-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"><img src="img/innen-after-900.webp" srcset="img/innen-after-900.webp 900w, img/innen-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"><img src="img/koffer-after-900.webp" srcset="img/koffer-after-900.webp 900w, img/koffer-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"></span></figure>
+        </div>
+        <div class="plan__bar">
+          <span class="mono">Zone <b class="plan__no">01</b> / 07</span>
+          <strong class="plan__name">Cockpit</strong>
+          <span class="plan__ticks"><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
       </div>
       <ol class="plan__zones">
         <li class="zone" data-zone="cockpit">
+          <figure class="zone__img" aria-hidden="true"><img src="img/hero-after-1400.webp" srcset="img/hero-after-800.webp 800w, img/hero-after-1400.webp 1400w, img/hero-after-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1350" loading="lazy" decoding="async" style="object-position:50% 64%"></figure>
           <p class="mono zone__no">Zone 01</p>
           <h3>Cockpit</h3>
           <p class="zone__text">Armaturen, Lenkrad, Mittelkonsole, Lüftungsgitter. Alles, was Sie jeden Tag anfassen.</p>
@@ -275,6 +254,7 @@
         </li>
 
         <li class="zone" data-zone="sitze">
+          <figure class="zone__img" aria-hidden="true"><img src="img/sitz-after-900.webp" srcset="img/sitz-after-900.webp 900w, img/sitz-after-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:40% 50%"></figure>
           <p class="mono zone__no">Zone 02</p>
           <h3>Vordersitze</h3>
           <p class="zone__text">Stoff wird extrahiert, Leder gereinigt und gepflegt. Auch die Ritzen zur Konsole.</p>
@@ -287,6 +267,7 @@
         </li>
 
         <li class="zone" data-zone="fuss">
+          <figure class="zone__img" aria-hidden="true"><img src="img/fuss-after-900.webp" srcset="img/fuss-after-900.webp 900w, img/fuss-after-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 60%"></figure>
           <p class="mono zone__no">Zone 03</p>
           <h3>Fußraum</h3>
           <p class="zone__text">Vorne und hinten. Streusalz, Sand und Matsch aus Teppich und Matten.</p>
@@ -299,6 +280,7 @@
         </li>
 
         <li class="zone" data-zone="rueck">
+          <figure class="zone__img" aria-hidden="true"><img src="img/innen-after-900.webp" srcset="img/innen-after-900.webp 900w, img/innen-after-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"></figure>
           <p class="mono zone__no">Zone 04</p>
           <h3>Rückbank</h3>
           <p class="zone__text">Krümel, Tierhaare, Kindersitz-Abdrücke. Die Bank, auf der das Leben passiert.</p>
@@ -311,6 +293,7 @@
         </li>
 
         <li class="zone" data-zone="koffer">
+          <figure class="zone__img" aria-hidden="true"><img src="img/koffer-after-900.webp" srcset="img/koffer-after-900.webp 900w, img/koffer-after-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"></figure>
           <p class="mono zone__no">Zone 05</p>
           <h3>Kofferraum</h3>
           <p class="zone__text">Teppich, Seitenverkleidung, Abdeckung, Reserveradmulde.</p>
@@ -323,6 +306,7 @@
         </li>
 
         <li class="zone" data-zone="himmel">
+          <figure class="zone__img" aria-hidden="true"><img src="img/hero-after-1400.webp" srcset="img/hero-after-800.webp 800w, img/hero-after-1400.webp 1400w, img/hero-after-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1350" loading="lazy" decoding="async" style="object-position:50% 6%"></figure>
           <p class="mono zone__no">Zone 06</p>
           <h3>Himmel und Luft</h3>
           <p class="zone__text">Der Dachhimmel nimmt Rauch und Gerüche auf. Wir reinigen ihn schonend.</p>
@@ -335,6 +319,7 @@
         </li>
 
         <li class="zone" data-zone="alles">
+          <figure class="zone__img" aria-hidden="true"><span class="pp__grid"><img src="img/sitz-after-900.webp" srcset="img/sitz-after-900.webp 900w, img/sitz-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"><img src="img/fuss-after-900.webp" srcset="img/fuss-after-900.webp 900w, img/fuss-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"><img src="img/innen-after-900.webp" srcset="img/innen-after-900.webp 900w, img/innen-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"><img src="img/koffer-after-900.webp" srcset="img/koffer-after-900.webp 900w, img/koffer-after-1600.webp 1600w" sizes="(min-width:901px) 22vw, 50vw" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:50% 50%"></span></figure>
           <p class="mono zone__no">Zone 07</p>
           <h3>Pakete</h3>
           <p class="zone__text">Für alle, die nicht einzeln wählen wollen. Endpreis nach dem ersten Blick.</p>

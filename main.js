@@ -51,19 +51,21 @@
     apply();
   }
 
-  /* ---------- Grundriss: aktive Zone folgt der Liste ---------- */
-  const car = $('.car');
+  /* ---------- Leistungen: Foto der aktiven Zone ---------- */
   const zoneItems = $$('.zone');
+  const photos = $$('.pp');
+  const ticks = $$('.plan__ticks i');
   const planNo = $('.plan__no'), planName = $('.plan__name');
   const setZone = (li) => {
     const id = li.dataset.zone;
+    const idx = zoneItems.indexOf(li);
     zoneItems.forEach((z) => z.classList.toggle('is-active', z === li));
-    $$('.z', car).forEach((g) => g.classList.toggle('is-active', g.dataset.zone === id));
-    car.classList.toggle('is-all', id === 'alles');
-    planNo.textContent = pad2(zoneItems.indexOf(li) + 1);
+    photos.forEach((p) => p.classList.toggle('is-active', p.dataset.zone === id));
+    ticks.forEach((t, k) => t.classList.toggle('is-on', k <= idx));
+    planNo.textContent = pad2(idx + 1);
     planName.textContent = $('h3', li).textContent;
   };
-  if (car && zoneItems.length) {
+  if (photos.length && zoneItems.length) {
     $('.plan').classList.add('is-live');
     setZone(zoneItems[0]);
     const io = new IntersectionObserver((entries) => {
@@ -194,7 +196,7 @@
 
   /* ---------- Lenis ---------- */
   if (window.Lenis) {
-    const lenis = new Lenis({ lerp: 0.11 });
+    const lenis = new Lenis({ lerp: 0.16, wheelMultiplier: 1.05 });
     window.lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -233,45 +235,24 @@
       onEnter: () => gsap.to(ws, { yPercent: 0, duration: 1, stagger: 0.04, ease: 'power4.out' }) });
   });
 
-  /* ---------- Vorlader + Hero-Auftritt ---------- */
-  const heroIn = () => gsap.timeline()
-    .from('.hero__img img', { scale: 1.1, duration: 1.8, ease: 'power3.out' }, 0)
-    .from('.tape--hero', { scaleY: 0, transformOrigin: '50% 0%', duration: 1.1, ease: 'power4.inOut' }, 0.1)
-    .from('.crop', { opacity: 0, scale: 0.4, duration: 0.6, stagger: 0.05, ease: 'power2.out' }, 0.5)
+  /* ---------- Hero-Auftritt (kurz, blockiert nichts) ---------- */
+  gsap.timeline({ defaults: { ease: 'power3.out' } })
+    .from('.hero__img img', { scale: 1.06, duration: 1.4 }, 0)
+    .from('.tape--hero', { scaleY: 0, transformOrigin: '50% 0%', duration: 0.8, ease: 'power4.inOut' }, 0)
     // Labels per Clip einblenden: die Deckkraft gehört allein dem Scroll-Tween
-    .fromTo('.hero__side', { clipPath: 'inset(0 0 100% 0)', y: 16 }, { clipPath: 'inset(0 0 0% 0)', y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out' }, 0.7)
-    .to(heroWords, { yPercent: 0, duration: 1.1, stagger: 0.06, ease: 'power4.out' }, 0.35)
-    .from('.hero__kicker, .hero__lead, .hero__cta', { opacity: 0, y: 24, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, 0.6)
-    .from('.bar', { opacity: 0, y: -12, duration: 0.6 }, 0.8);
-
-  if (!sessionStorage.getItem('jm-pre')) {
-    sessionStorage.setItem('jm-pre', '1');
-    const pre = document.createElement('div');
-    pre.className = 'pre';
-    pre.setAttribute('aria-hidden', 'true');
-    pre.innerHTML = `<div class="pre__box"><div class="pre__row"><span class="mono">J.M · Innenraum</span><span class="mono">%</span></div>
-      <span class="pre__num">00</span><div class="pre__bar"><span></span></div>
-      <div class="pre__row"><span class="mono">Vorher</span><span class="mono">Nachher</span></div></div>`;
-    document.body.appendChild(pre);
-    const num = $('.pre__num', pre);
-    const o = { v: 0 };
-    pre.style.clipPath = 'inset(0 0 0 0%)';
-    gsap.timeline({ onComplete: () => pre.remove() })
-      .to(o, { v: 100, duration: 1.4, ease: 'power2.inOut', onUpdate: () => { num.textContent = pad2(Math.round(o.v)); } }, 0)
-      .to($('.pre__bar span', pre), { scaleX: 1, duration: 1.4, ease: 'power2.inOut' }, 0)
-      .to(pre, { clipPath: 'inset(0 0 0 100%)', duration: 0.9, ease: 'power4.inOut' }, 1.6)
-      .add(heroIn, 1.65);
-  } else heroIn();
+    .fromTo('.hero__side', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, stagger: 0.08 }, 0.4)
+    .to(heroWords, { yPercent: 0, duration: 0.9, stagger: 0.05, ease: 'power4.out' }, 0.1)
+    .from('.hero__kicker, .hero__lead, .hero__cta', { opacity: 0, y: 16, duration: 0.7, stagger: 0.06 }, 0.3)
+    .from('.crop', { opacity: 0, duration: 0.5 }, 0.5);
 
   const mm = gsap.matchMedia();
 
   /* ---------- Hero: Scrollen reinigt den Rest ---------- */
   const stage = $('.hero__stage');
   const st = { pos: 50 };
-  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', scrub: 0.6, pin: true, anticipatePin: 1 } })
-    .to(st, { pos: 0, ease: 'none', duration: 1, onUpdate: () => stage.style.setProperty('--pos', st.pos + '%') }, 0)
-    .fromTo('.hero__side--l', { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 0.25)
-    .to('.tape--hero', { opacity: 0, duration: 0.15 }, 0.88)
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } })
+    .to(st, { pos: 8, ease: 'none', duration: 1, onUpdate: () => stage.style.setProperty('--pos', st.pos + '%') }, 0)
+    .fromTo('.hero__side--l', { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0.15)
     .to('.hero__scroll', { opacity: 0, duration: 0.2 }, 0);
 
   /* ---------- Auftragsbuch ---------- */
@@ -304,9 +285,9 @@
     return () => book.removeEventListener('case', onCase);
   });
 
-  /* ---------- Grundriss: Zonen zeichnen sich beim Eintritt ---------- */
-  gsap.from('.car .z', { opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out',
-    scrollTrigger: { trigger: '.plan__stage', start: 'top 75%', once: true } });
+  /* ---------- Leistungen: Bühne öffnet sich beim Eintritt ---------- */
+  gsap.from('.plan__stage', { clipPath: 'inset(8% 8% 8% 8% round 10px)', duration: 1.1, ease: 'power3.out',
+    scrollTrigger: { trigger: '.plan__stage', start: 'top 80%', once: true } });
 
   /* ---------- Laufband ---------- */
   gsap.fromTo('.marquee__row--a .marquee__inner', { xPercent: 0 }, { xPercent: -30, ease: 'none',
